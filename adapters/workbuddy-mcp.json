@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "skill_manager": {
+      "command": "python",
+      "args": [
+        "<PATH_TO_SKILL_MANAGER>/server.py"
+      ]
+    }
+  }
+}

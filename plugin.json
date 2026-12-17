@@ -1,0 +1,17 @@
+{
+  "name": "skill-manager",
+  "displayName": "Skill Manager",
+  "version": "2.0.0",
+  "description": "Cross-agent visual Skill & Plugin Manager: separate Pure Skills from bundled Plugins, track real-time skill executions, and switch between auto-select and manual per-turn selection.",
+  "keywords": [
+    "skills",
+    "plugins",
+    "mcp-app",
+    "cross-agent",
+    "antigravity",
+    "workbuddy",
+    "codex",
+    "deepseek-harness"
+  ],
+  "license": "MIT"
+}

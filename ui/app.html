@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill Manager</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--color-background-primary, #0f1117);
+      color: var(--color-text-primary, #e6edf3);
+      font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 15px; font-weight: 600; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--color-background-secondary, #1c212b);
+      border: 1px solid var(--color-border-primary, #30363d);
+      color: var(--color-text-secondary, #9da7b3);
+    }
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--color-border-primary, #30363d);
+      background: var(--color-background-secondary, #1c212b);
+      color: var(--color-text-primary, #e6edf3);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    .btn-primary {
+      background: var(--color-background-info, #1f6feb);
+      border-color: var(--color-border-info, #388bfd);
+      color: #fff;
+    }
+    .mode-card {
+      background: var(--color-background-secondary, #161b22);
+      border: 1px solid var(--color-border-primary, #30363d);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--color-background-primary, #0d1117);
+      border: 1px solid var(--color-border-primary, #30363d);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--color-text-secondary, #9da7b3);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: var(--color-background-info, #1f6feb);
+      color: #fff;
+      font-weight: 500;
+    }
+    .manual-bar {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-border-secondary, #21262d);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--color-text-secondary, #9da7b3);
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--color-border-primary, #30363d);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--color-text-secondary, #9da7b3);
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: var(--color-text-primary, #e6edf3);
+      border-bottom-color: var(--color-border-info, #388bfd);
+      font-weight: 600;
+    }
+    .controls {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="search"], input[type="text"], select {
+      background: var(--color-background-secondary, #161b22);
+      border: 1px solid var(--color-border-primary, #30363d);
+      color: var(--color-text-primary, #e6edf3);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    input[type="search"], input[type="text"] { flex: 1; min-width: 140px; }
+    .list { display: flex; flex-direction: column; gap: 6px; }
+    .card {
+      background: var(--color-background-secondary, #161b22);
+      border: 1px solid var(--color-border-primary, #30363d);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card.selected { border-color: var(--color-border-info, #388bfd); }
+    .plugin-card {
+      background: var(--color-background-secondary, #161b22);
+      border: 1px solid var(--color-border-primary, #30363d);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .plugin-card.selected { border-color: var(--color-border-info, #388bfd); }
+    .plugin-head {
+      padding: 9px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .plugin-children {
+      border-top: 1px solid var(--color-border-secondary, #21262d);
+      background: var(--color-background-primary, #0d1117);
+      padding: 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sub-skill {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: var(--color-background-secondary, #161b22);
+      border: 1px solid var(--color-border-secondary, #21262d);
+    }
+    .card-body { flex: 1; min-width: 0; }
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .skill-name { font-weight: 600; font-size: 13px; }
+    .tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--color-background-tertiary, #21262d);
+      color: var(--color-text-secondary, #9da7b3);
+    }
+    .tag-active {
+      background: rgba(63, 185, 80, 0.15);
+      color: var(--color-text-success, #3fb950);
+    }
+    .tag-inactive {
+      background: rgba(210, 153, 34, 0.15);
+      color: var(--color-text-warning, #d29922);
+    }
+    .tag-downloaded {
+      background: rgba(56, 139, 253, 0.15);
+      color: var(--color-text-info, #58a6ff);
+    }
+    .used-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-text-success, #3fb950);
+      display: inline-block;
+    }
+    .desc {
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--color-text-secondary, #9da7b3);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .path-line {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--color-text-tertiary, #8b949e);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .timeline-item {
+      background: var(--color-background-secondary, #161b22);
+      border: 1px solid var(--color-border-primary, #30363d);
+      border-left: 3px solid var(--color-border-info, #388bfd);
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+    .timeline-meta {
+      font-size: 11px;
+      color: var(--color-text-tertiary, #8b949e);
+      margin-top: 2px;
+    }
+    .empty {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--color-text-secondary, #9da7b3);
+    }
+    .status-toast {
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: var(--color-background-secondary, #161b22);
+      border: 1px solid var(--color-border-primary, #30363d);
+      color: var(--color-text-secondary, #9da7b3);
+    }
+    .status-toast.error {
+      border-color: var(--color-border-danger, #f85149);
+      color: var(--color-text-danger, #f85149);
+    }
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px;
+      background: var(--color-background-primary, #0d1117);
+      border: 1px solid var(--color-border-secondary, #21262d);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="title-wrap">
+      <h1>Skill Manager</h1>
+      <span id="summaryBadge" class="badge">加载中...</span>
+      <span id="transportBadge" class="badge">MCP</span>
+    </div>
+    <button id="refreshBtn" class="btn">重新扫描</button>
+  </div>
+  <div id="statusToast" class="status-toast hidden"></div>
+
+  <div class="mode-card">
+    <div class="mode-row">
+      <span>选择模式</span>
+      <div class="segmented">
+        <button id="modeAutoBtn" data-mode="auto" class="active">智能体自动选择</button>
+        <button id="modeManualBtn" data-mode="manual">每轮手动选择</button>
+      </div>
+    </div>
+    <div id="manualBar" class="manual-bar hidden">
+      <span>已选 <strong id="selectedCount">0</strong> 个 Skill（跨 Agent 共享生效）</span>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+        <select id="emptyBehaviorSelect" title="未勾选任何 Skill 时的行为">
+          <option value="none">未选时：不使用 Skill 直接回答</option>
+          <option value="ask">未选时：先询问我</option>
+        </select>
+        <button id="copyPolicyBtn" class="btn" title="复制当前选中的 Skill 指令，便于粘贴到 Codex / DeepSeek Harness / WorkBuddy">复制本轮指令</button>
+        <button id="clearSelectionBtn" class="btn">清空选择</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button id="tabSkills" class="tab active">纯 Skills (<span id="pureCount">0</span>)</button>
+    <button id="tabPlugins" class="tab">插件 (<span id="pluginCount">0</span>)</button>
+    <button id="tabTimeline" class="tab">执行时间线 (<span id="execCount">0</span>)</button>
+    <button id="tabDirs" class="tab">扫描目录 &amp; 跨端接入</button>
+  </div>
+
+  <div id="sharedFilters" class="controls">
+    <input id="searchInput" type="search" placeholder="搜索名称、描述、插件或路径..." />
+    <select id="statusFilter">
+      <option value="all">全部状态</option>
+      <option value="active">已启用</option>
+      <option value="inactive">未启用</option>
+      <option value="downloaded">本地下载/缓存</option>
+    </select>
+    <select id="agentFilter">
+      <option value="all">全部平台</option>
+      <option value="antigravity">Antigravity</option>
+      <option value="workbuddy">WorkBuddy</option>
+      <option value="codex">Codex</option>
+      <option value="claude">Claude Code</option>
+      <option value="deepseek-harness">DeepSeek Harness</option>
+      <option value="cursor">Cursor</option>
+      <option value="shared">通用 (.agents)</option>
+      <option value="workspace">工作区</option>
+      <option value="custom">自定义目录</option>
+    </select>
+  </div>
+
+  <div id="skillsPanel">
+    <div id="skillsList" class="list"></div>
+  </div>
+
+  <div id="pluginsPanel" class="hidden">
+    <div id="pluginsList" class="list"></div>
+  </div>
+
+  <div id="timelinePanel" class="hidden">
+    <div class="controls" style="justify-content:flex-end;">
+      <button id="clearLogBtn" class="btn">清空记录</button>
+    </div>
+    <div id="timelineList" class="list"></div>
+  </div>
+
+  <div id="dirsPanel" class="hidden">
+    <div class="mode-card" style="margin-bottom:8px;">
+      <div style="font-weight:600;margin-bottom:4px;">跨 Agent 自动扫描范围</div>
+      <div style="font-size:12px;color:var(--color-text-secondary,#9da7b3);">
+        已自动区分「纯 Skills」与「插件（Plugins）」：扫描 Antigravity（<code>~/.gemini</code>）、WorkBuddy（<code>~/.workbuddy</code>）、Codex（<code>~/.codex</code>）、Claude Code（<code>~/.claude</code>）、DeepSeek Harness（<code>~/.dsh</code>）、Cursor（<code>~/.cursor</code>）及 <code>~/.agents</code>。
+      </div>
+      <div style="font-weight:600;margin-top:8px;margin-bottom:4px;">在 DeepSeek Harness / WorkBuddy / Codex 中打开 Web UI</div>
+      <div class="code-box">python web_ui.py</div>
+    </div>
+    <div class="mode-card" style="margin-bottom:8px;">
+      <div class="controls" style="margin-bottom:0;">
+        <input id="customDirInput" type="text" placeholder="添加自定义本地 Skill 目录路径，例如 D:\my-skills" />
+        <button id="addDirBtn" class="btn btn-primary">添加目录</button>
+      </div>
+    </div>
+    <div id="customDirsList" class="list"></div>
+  </div>
+
+  <!-- EXT_APPS_SDK_INLINE -->
+  <script type="module">
+    const ExtApps = window.__ExtApps || {};
+    const isIframe = window.self !== window.top && Boolean(ExtApps.App);
+
+    let mcpApp = null;
+    let transportMode = isIframe ? 'mcp' : 'http';
+    let state = {
+      config: { mode: 'auto', selectedSkills: [], emptyManualBehavior: 'none', customPaths: [] },
+      skills: [],
+      plugins: [],
+      executions: [],
+    };
+    const expandedPlugins = new Set();
+    let activeTab = 'skills';
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function statusLabel(st) {
+      if (st === 'active') return '<span class="tag tag-active">已启用</span>';
+      if (st === 'inactive') return '<span class="tag tag-inactive">未启用</span>';
+      return '<span class="tag tag-downloaded">本地下载/缓存</span>';
+    }
+
+    function agentLabel(ag) {
+      const names = {
+        antigravity: 'Antigravity',
+        workbuddy: 'WorkBuddy',
+        codex: 'Codex',
+        claude: 'Claude',
+        'deepseek-harness': 'DeepSeek Harness',
+        cursor: 'Cursor',
+        shared: '通用 (.agents)',
+        workspace: '工作区',
+        custom: '自定义',
+      };
+      return names[ag] || ag || 'unknown';
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('statusToast');
+      el.textContent = msg;
+      el.classList.toggle('error', isError);
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      if (!isError) {
+        el._timer = setTimeout(() => el.classList.add('hidden'), 3500);
+      }
+    }
+
+    function buildPolicyText() {
+      const cfg = state.config || {};
+      return `[Skill Manager] mode=${cfg.mode || 'auto'}; allowedSkills=${JSON.stringify(cfg.selectedSkills || [])}; emptyManualBehavior=${cfg.emptyManualBehavior || 'none'}`;
+    }
+
+    async function syncModelContext() {
+      if (transportMode !== 'mcp' || !mcpApp) return;
+      const caps = mcpApp.getHostCapabilities();
+      if (!caps?.updateModelContext) return;
+      const cfg = state.config;
+      if (cfg.mode === 'manual') {
+        await mcpApp.updateModelContext({
+          content: [{
+            type: 'text',
+            text: buildPolicyText(),
+            _meta: { 'com.google.antigravity/ui': { label: `Skills: ${cfg.selectedSkills.length ? cfg.selectedSkills.join(', ') : 'none (manual)'}` } }
+          }]
+        });
+      } else {
+        await mcpApp.updateModelContext({ content: [] });
+      }
+    }
+
+    async function apiGetState() {
+      if (transportMode === 'mcp' && mcpApp) {
+        const res = await mcpApp.callServerTool({ name: 'app_get_state', arguments: {} });
+        if (res?.isError) throw new Error(res?.content?.[0]?.text || '扫描失败');
+        return res?.structuredContent;
+      }
+      const r = await fetch('/api/state', { cache: 'no-store' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return await r.json();
+    }
+
+    async function apiSetConfig(nextConfig) {
+      if (transportMode === 'mcp' && mcpApp) {
+        const res = await mcpApp.callServerTool({ name: 'app_set_config', arguments: nextConfig });
+        if (res?.isError) throw new Error(res?.content?.[0]?.text || '保存失败');
+        return res?.structuredContent;
+      }
+      const r = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nextConfig),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return await r.json();
+    }
+
+    async function apiClearLog() {
+      if (transportMode === 'mcp' && mcpApp) {
+        const res = await mcpApp.callServerTool({ name: 'app_clear_log', arguments: {} });
+        if (res?.isError) throw new Error(res?.content?.[0]?.text || '清空失败');
+        return res?.structuredContent;
+      }
+      const r = await fetch('/api/clear-log', { method: 'POST', body: '{}' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return await r.json();
+    }
+
+    async function saveConfig(patch) {
+      try {
+        const nextState = await apiSetConfig({ ...state.config, ...patch });
+        if (nextState) {
+          state = nextState;
+          render();
+          await syncModelContext();
+          showToast(`已更新配置（纯 Skill ${state.skills?.length ?? 0} · 插件 ${state.plugins?.length ?? 0}）`);
+        }
+      } catch (err) {
+        showToast(`保存失败: ${err?.message || err}`, true);
+      }
+    }
+
+    async function refreshState(fromUser = false) {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      btn.textContent = '扫描中...';
+      try {
+        const nextState = await apiGetState();
+        if (nextState) {
+          state = nextState;
+          render();
+          if (fromUser) {
+            const now = new Date().toLocaleTimeString();
+            showToast(`扫描完成：纯 Skill ${state.skills?.length ?? 0} 个，插件 ${state.plugins?.length ?? 0} 个 (${now})`);
+          }
+        } else if (fromUser) {
+          showToast('服务未返回结构化数据，请检查服务连接', true);
+        }
+      } catch (err) {
+        showToast(`扫描失败: ${err?.message || err}`, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '重新扫描';
+      }
+    }
+
+    function matchesFilters(item, extraText = '') {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const stFilter = document.getElementById('statusFilter').value;
+      const agFilter = document.getElementById('agentFilter').value;
+      if (stFilter !== 'all' && item.status !== stFilter) return false;
+      if (agFilter !== 'all' && item.agent !== agFilter) return false;
+      if (q) {
+        const hay = `${item.name || ''} ${item.displayName || ''} ${item.description || ''} ${item.path || ''} ${item.source || ''} ${extraText}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function render() {
+      const cfg = state.config || { mode: 'auto', selectedSkills: [], emptyManualBehavior: 'none', customPaths: [] };
+      const skills = state.skills || [];
+      const plugins = state.plugins || [];
+      const executions = state.executions || [];
+      const selectedSet = new Set(cfg.selectedSkills || []);
+
+      document.getElementById('transportBadge').textContent = transportMode === 'mcp' ? 'MCP App' : 'Web UI';
+      document.getElementById('summaryBadge').textContent = `纯 Skill ${skills.length} · 插件 ${plugins.length}`;
+      document.getElementById('pureCount').textContent = String(skills.length);
+      document.getElementById('pluginCount').textContent = String(plugins.length);
+      document.getElementById('execCount').textContent = String(executions.length);
+
+      const isManual = cfg.mode === 'manual';
+      document.getElementById('modeAutoBtn').classList.toggle('active', !isManual);
+      document.getElementById('modeManualBtn').classList.toggle('active', isManual);
+      document.getElementById('manualBar').classList.toggle('hidden', !isManual);
+      document.getElementById('selectedCount').textContent = String(selectedSet.size);
+      document.getElementById('emptyBehaviorSelect').value = cfg.emptyManualBehavior || 'none';
+
+      // 1. Render Pure Skills
+      const filteredSkills = skills.filter(s => matchesFilters(s));
+      const skillsList = document.getElementById('skillsList');
+      if (!filteredSkills.length) {
+        skillsList.innerHTML = '<div class="empty">没有匹配的纯 Skill</div>';
+      } else {
+        skillsList.innerHTML = filteredSkills.map(s => {
+          const checked = selectedSet.has(s.name);
+          return `
+            <label class="card ${isManual && checked ? 'selected' : ''}" style="cursor:${isManual ? 'pointer' : 'default'}">
+              ${isManual ? `<input type="checkbox" class="skill-cb" data-name="${esc(s.name)}" ${checked ? 'checked' : ''} />` : ''}
+              <div class="card-body">
+                <div class="card-top">
+                  ${s.recentlyUsed ? '<span class="used-dot" title="近期执行过"></span>' : ''}
+                  <span class="skill-name">${esc(s.name)}</span>
+                  ${statusLabel(s.status)}
+                  <span class="tag">${esc(agentLabel(s.agent))}</span>
+                  <span class="tag">${esc(s.source)}</span>
+                </div>
+                <div class="desc">${esc(s.description || '无描述')}</div>
+                <div class="path-line" title="${esc(s.path)}">${esc(s.path)}</div>
+              </div>
+            </label>
+          `;
+        }).join('');
+
+        if (isManual) {
+          skillsList.querySelectorAll('.skill-cb').forEach(cb => {
+            cb.addEventListener('change', async (e) => {
+              const name = e.target.getAttribute('data-name');
+              const set = new Set(state.config.selectedSkills || []);
+              if (e.target.checked) set.add(name); else set.delete(name);
+              await saveConfig({ selectedSkills: Array.from(set) });
+            });
+          });
+        }
+      }
+
+      // 2. Render Plugins
+      const filteredPlugins = plugins.filter(p => {
+        const subNames = (p.skills || []).map(sk => `${sk.name} ${sk.description || ''}`).join(' ');
+        return matchesFilters(p, subNames);
+      });
+      const pluginsList = document.getElementById('pluginsList');
+      if (!filteredPlugins.length) {
+        pluginsList.innerHTML = '<div class="empty">没有匹配的插件</div>';
+      } else {
+        pluginsList.innerHTML = filteredPlugins.map(p => {
+          const subSkills = p.skills || [];
+          const selectedCount = subSkills.filter(sk => selectedSet.has(sk.name)).length;
+          const allSelected = subSkills.length > 0 && selectedCount === subSkills.length;
+          const partialSelected = selectedCount > 0 && selectedCount < subSkills.length;
+          const isExpanded = expandedPlugins.has(p.id);
+          return `
+            <div class="plugin-card ${isManual && selectedCount > 0 ? 'selected' : ''}">
+              <div class="plugin-head">
+                ${isManual ? `<input type="checkbox" class="plugin-cb" data-pid="${esc(p.id)}" ${allSelected ? 'checked' : ''} data-partial="${partialSelected ? '1' : '0'}" />` : ''}
+                <div class="card-body">
+                  <div class="card-top">
+                    <span class="skill-name">${esc(p.displayName || p.name)}</span>
+                    ${p.version ? `<span class="tag">v${esc(p.version)}</span>` : ''}
+                    ${statusLabel(p.status)}
+                    <span class="tag">${esc(agentLabel(p.agent))}</span>
+                    <span class="tag">含 ${subSkills.length} 个 Skill${isManual && selectedCount > 0 ? `（已选 ${selectedCount}）` : ''}</span>
+                  </div>
+                  <div class="desc">${esc(p.description || '插件包（点击右侧展开查看内部 Skills）')}</div>
+                  <div class="path-line" title="${esc(p.path)}">${esc(p.path)}</div>
+                </div>
+                <button class="btn toggle-plugin-btn" data-pid="${esc(p.id)}">${isExpanded ? '收起' : '展开'}</button>
+              </div>
+              ${isExpanded ? `
+                <div class="plugin-children">
+                  ${subSkills.length ? subSkills.map(sk => {
+                    const skChecked = selectedSet.has(sk.name);
+                    return `
+                      <label class="sub-skill" style="cursor:${isManual ? 'pointer' : 'default'}">
+                        ${isManual ? `<input type="checkbox" class="skill-cb" data-name="${esc(sk.name)}" ${skChecked ? 'checked' : ''} />` : ''}
+                        <div class="card-body">
+                          <div class="card-top">
+                            ${sk.recentlyUsed ? '<span class="used-dot" title="近期执行过"></span>' : ''}
+                            <span class="skill-name">${esc(sk.name)}</span>
+                            ${statusLabel(sk.status)}
+                          </div>
+                          <div class="desc">${esc(sk.description || '无描述')}</div>
+                        </div>
+                      </label>
+                    `;
+                  }).join('') : '<div class="empty" style="padding:8px;">此插件未包含 SKILL.md</div>'}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        pluginsList.querySelectorAll('.toggle-plugin-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pid = btn.getAttribute('data-pid');
+            if (expandedPlugins.has(pid)) expandedPlugins.delete(pid); else expandedPlugins.add(pid);
+            render();
+          });
+        });
+
+        if (isManual) {
+          pluginsList.querySelectorAll('.plugin-cb').forEach(cb => {
+            if (cb.getAttribute('data-partial') === '1') cb.indeterminate = true;
+            cb.addEventListener('change', async (e) => {
+              const pid = e.target.getAttribute('data-pid');
+              const plugin = plugins.find(x => x.id === pid);
+              if (!plugin) return;
+              const set = new Set(state.config.selectedSkills || []);
+              for (const sk of (plugin.skills || [])) {
+                if (e.target.checked) set.add(sk.name); else set.delete(sk.name);
+              }
+              await saveConfig({ selectedSkills: Array.from(set) });
+            });
+          });
+          pluginsList.querySelectorAll('.skill-cb').forEach(cb => {
+            cb.addEventListener('change', async (e) => {
+              const name = e.target.getAttribute('data-name');
+              const set = new Set(state.config.selectedSkills || []);
+              if (e.target.checked) set.add(name); else set.delete(name);
+              await saveConfig({ selectedSkills: Array.from(set) });
+            });
+          });
+        }
+      }
+
+      // 3. Render Timeline
+      const timelineList = document.getElementById('timelineList');
+      if (!executions.length) {
+        timelineList.innerHTML = '<div class="empty">暂无 Skill 执行记录（当智能体读取 SKILL.md 或调用 record_skill_execution 时自动记录）</div>';
+      } else {
+        timelineList.innerHTML = executions.map(ex => {
+          const time = ex.timestamp ? new Date(ex.timestamp).toLocaleString() : '';
+          return `
+            <div class="timeline-item">
+              <div class="card-top">
+                <span class="skill-name">${esc(ex.skill)}</span>
+                ${ex.agent ? `<span class="tag">${esc(agentLabel(ex.agent))}</span>` : ''}
+                ${ex.source ? `<span class="tag">${esc(ex.source)}</span>` : ''}
+              </div>
+              <div class="timeline-meta">${esc(time)} · Step ${esc(ex.stepIdx ?? '-')} · Conv ${esc((ex.conversationId || '').slice(0, 8))}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 4. Render Custom Directories
+      const customDirsList = document.getElementById('customDirsList');
+      const customPaths = cfg.customPaths || [];
+      if (!customPaths.length) {
+        customDirsList.innerHTML = '<div class="empty">尚未添加自定义目录</div>';
+      } else {
+        customDirsList.innerHTML = customPaths.map((p, idx) => `
+          <div class="card" style="align-items:center;justify-content:space-between;">
+            <span style="word-break:break-all;font-size:12px;">${esc(p)}</span>
+            <button class="btn remove-dir-btn" data-idx="${idx}">移除</button>
+          </div>
+        `).join('');
+        customDirsList.querySelectorAll('.remove-dir-btn').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            const idx = Number(e.target.getAttribute('data-idx'));
+            const next = [...(state.config.customPaths || [])];
+            next.splice(idx, 1);
+            await saveConfig({ customPaths: next });
+          });
+        });
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const map = {
+        skills: ['tabSkills', 'skillsPanel'],
+        plugins: ['tabPlugins', 'pluginsPanel'],
+        timeline: ['tabTimeline', 'timelinePanel'],
+        dirs: ['tabDirs', 'dirsPanel'],
+      };
+      for (const [k, [tId, pId]] of Object.entries(map)) {
+        document.getElementById(tId).classList.toggle('active', k === tab);
+        document.getElementById(pId).classList.toggle('hidden', k !== tab);
+      }
+      document.getElementById('sharedFilters').classList.toggle('hidden', tab !== 'skills' && tab !== 'plugins');
+      if (tab === 'timeline') refreshState(false);
+    }
+
+    document.getElementById('modeAutoBtn').addEventListener('click', () => saveConfig({ mode: 'auto' }));
+    document.getElementById('modeManualBtn').addEventListener('click', () => saveConfig({ mode: 'manual' }));
+    document.getElementById('emptyBehaviorSelect').addEventListener('change', (e) => saveConfig({ emptyManualBehavior: e.target.value }));
+    document.getElementById('clearSelectionBtn').addEventListener('click', () => saveConfig({ selectedSkills: [] }));
+    document.getElementById('copyPolicyBtn').addEventListener('click', async () => {
+      const txt = buildPolicyText();
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('已复制本轮 Skill 指令到剪贴板');
+      } catch {
+        showToast(txt);
+      }
+    });
+    document.getElementById('refreshBtn').addEventListener('click', () => refreshState(true));
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.getElementById('statusFilter').addEventListener('change', render);
+    document.getElementById('agentFilter').addEventListener('change', render);
+    document.getElementById('clearLogBtn').addEventListener('click', async () => {
+      try {
+        const nextState = await apiClearLog();
+        if (nextState) {
+          state = nextState;
+          render();
+          showToast('已清空执行记录');
+        }
+      } catch (err) {
+        showToast(`清空失败: ${err?.message || err}`, true);
+      }
+    });
+    document.getElementById('addDirBtn').addEventListener('click', async () => {
+      const input = document.getElementById('customDirInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const next = Array.from(new Set([...(state.config.customPaths || []), val]));
+      input.value = '';
+      await saveConfig({ customPaths: next });
+    });
+
+    document.getElementById('tabSkills').addEventListener('click', () => switchTab('skills'));
+    document.getElementById('tabPlugins').addEventListener('click', () => switchTab('plugins'));
+    document.getElementById('tabTimeline').addEventListener('click', () => switchTab('timeline'));
+    document.getElementById('tabDirs').addEventListener('click', () => switchTab('dirs'));
+
+    async function bootstrap() {
+      if (isIframe && ExtApps.App) {
+        try {
+          mcpApp = new ExtApps.App({ name: 'Skill Manager', version: '2.0.0' }, {});
+          mcpApp.ontoolresult = (result) => {
+            if (result?.structuredContent) {
+              state = result.structuredContent;
+              render();
+            }
+          };
+          mcpApp.onhostcontextchanged = (ctx) => {
+            if (ctx?.theme && ExtApps.applyDocumentTheme) ExtApps.applyDocumentTheme(ctx.theme);
+            if (ctx?.styles?.variables && ExtApps.applyHostStyleVariables) ExtApps.applyHostStyleVariables(ctx.styles.variables);
+          };
+          await mcpApp.connect();
+          const ctx = mcpApp.getHostContext();
+          if (ctx?.theme && ExtApps.applyDocumentTheme) ExtApps.applyDocumentTheme(ctx.theme);
+          if (ctx?.styles?.variables && ExtApps.applyHostStyleVariables) ExtApps.applyHostStyleVariables(ctx.styles.variables);
+          transportMode = 'mcp';
+          await refreshState(false);
+          return;
+        } catch (err) {
+          // Fall back to HTTP if running outside MCP App host
+          transportMode = 'http';
+        }
+      }
+      await refreshState(false);
+    }
+
+    await bootstrap();
+  </script>
+</body>
+</html>

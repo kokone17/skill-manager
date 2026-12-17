@@ -1,0 +1,6 @@
+# Codex CLI / Desktop MCP configuration (~/.codex/config.toml)
+# Replace <PATH_TO_SKILL_MANAGER> with your local clone path (or run `python install.py --target codex`).
+
+[mcp_servers.skill_manager]
+command = "python"
+args = ["<PATH_TO_SKILL_MANAGER>/server.py"]

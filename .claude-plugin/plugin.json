@@ -1,0 +1,5 @@
+{
+  "name": "skill-manager",
+  "version": "2.0.0",
+  "description": "Cross-agent visual Skill & Plugin Manager for Claude Code, DeepSeek Harness, WorkBuddy, Codex, and Antigravity."
+}
